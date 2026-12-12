@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The proposition includes exactly three, four and five qubits, each with its fixed layout and a different angle count.",
+      "clause": "surjectivity",
+      "conclusion": "Each eligible matrix must equal the full circuit matrix exactly, including its phase. The requested positive assertion is the conjunction of the three coverage claims.",
+      "definitions": "The circuit is the table four gate list evaluated on independent real angles. Each target is a complex matrix on the computational basis.",
+      "dependencies": "The equality uses the gate evaluation and the two matrix operations specified in the body, with matrix definitions from Mathlib.",
+      "hypotheses": "Unitarity and preservation of the fixed form constrain the target matrix. No assumption on Jacobian rank, random sampling or approximation enters the proposition.",
+      "nonvacuity": "The identity is unitary and preserves the symplectic form in all three sizes, so the target conditions admit matrices.",
+      "quantifiers": "Three conjuncts implement the outer universal quantifier over the three stated sizes. In each conjunct the angle vector is existentially quantified after the target matrix.",
+      "scope_and_credit": "Wierichs, Kottmann and Killoran pose universality for the respective groups in the conclusion. This proposition is the compact symplectic part in table four.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Wire zero is special at each size and the remaining wires carry the identity factor in the symplectic form.",
+      "clause": "compact-symplectic-group",
+      "conclusion": "The two matrix equations select the compact symplectic group. The complex skew form is nondegenerate, so the Pfaffian congruence identity also forces determinant one.",
+      "definitions": "The basis is a Boolean bit string. The form is the lift of imaginary Pauli Y on the special wire, with all other bits unchanged.",
+      "dependencies": "The encoding uses finite matrix multiplication, conjugate transpose, transpose and the entrywise lift of a single wire gate.",
+      "hypotheses": "The first condition multiplies the conjugate transpose by the matrix. The second multiplies the matrix and the form by the ordinary transpose on the right.",
+      "nonvacuity": "The identity matrix satisfies both tests, including preservation of the specified nonzero symplectic form.",
+      "quantifiers": "The matrix conditions are applied to each complex matrix of dimension two to the power of the relevant qubit count.",
+      "scope_and_credit": "The choice of form and the compact group convention come from Appendix B, equation B one and footnotes five and six.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At zero angle each rotation becomes the identity. The two Boolean basis states determine the signs and positions of each entry.",
+      "clause": "single-qubit-rotations",
+      "conclusion": "These matrix entries implement the two Pauli rotations in the gate list and hence the required single wire action.",
+      "definitions": "The Y rotation has cosine along the diagonal, negative sine in the upper right and positive sine in the lower left. The Z rotation has opposite imaginary parts on its diagonal.",
+      "dependencies": "The formulas use real sine and cosine embedded into the complex field, together with the entrywise lift on the finite bit basis.",
+      "hypotheses": "The lift requires equality of row and column bits on all other wires and gives zero for entries violating that requirement.",
+      "nonvacuity": "The unrestricted real angle domain contains zero and covers the rotation subgroup in the stated convention.",
+      "quantifiers": "A fresh real angle is assigned to every rotation occurrence, including those on wires other than the special one.",
+      "scope_and_credit": "The diagrams fix the rotation axes. The half-angle convention uses freely varying real coordinates and covers the same rotations as the Pauli exponents described in Appendix C.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both input control states are covered and the target is wire zero at all three sizes.",
+      "clause": "controlled-imaginary-pauli-y",
+      "conclusion": "The column bit selecting the lifted matrix or the identity yields the exact controlled gate in the template.",
+      "definitions": "With input control one the gate uses the lifted imaginary Pauli Y, having upper right entry one and lower left entry negative one on the special wire.",
+      "dependencies": "This gate uses the same lifted matrix as the symplectic form and the identity matrix in the disabled branch.",
+      "hypotheses": "The control and target wires are distinct in every occurrence, so the lifted matrix preserves the control bit.",
+      "nonvacuity": "Both input control states occur in the Boolean computational basis of each listed circuit.",
+      "quantifiers": "Each occurrence of the controlled gate has a fixed nonzero control wire from the template and uses no real angle.",
+      "scope_and_credit": "Appendix B identifies the controlled imaginary Pauli Y as the entangler on the special qubit, distinct from controlled Pauli Y.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The two rotations on the special wire occur in the stated order. The control wire rotation commutes with those two rotations after the entangler.",
+      "clause": "complete-brick",
+      "conclusion": "The brick list applies the entangler first, the special wire Z and Y rotations next, and the control wire Y rotation last.",
+      "definitions": "The gate type encodes rotations by a wire and an axis tag, and entanglers by their control wire.",
+      "dependencies": "The brick is evaluated by the common gate list interpreter, which consumes angles only on rotation tags.",
+      "hypotheses": "The special wire is the entangler target. Local rotations following the entangler are on the special wire and its specified control.",
+      "nonvacuity": "Every listed size has at least two eligible control wires, and the construction uses each of them in a full layer.",
+      "quantifiers": "For each specified control wire the same brick is instantiated with one static gate and three independently parameterized rotations.",
+      "scope_and_credit": "The red block following equation five in Section Two specifies this brick, including the separate roles of the two wires.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Initializer rotations on different wires commute because they act on different tensor factors. The three on the special wire keep their relative order.",
+      "clause": "initialization-and-layer",
+      "conclusion": "The circuit list faithfully places the entire initializer before the repeated layers and the final gates after those layers.",
+      "definitions": "The initializer is the special wire Euler sequence followed by one Y rotation on each control. The layer flattens the ordered list of complete bricks.",
+      "dependencies": "The initializer and layer use the local gate constructors and list operations to preserve the prescribed gate order.",
+      "hypotheses": "The initializer, repeated layers and remainder are concatenated in time order, with the repetitions supplied independently for each table column.",
+      "nonvacuity": "For every listed size the control list is nonempty and the initialization and repeated bricks produce rotation slots.",
+      "quantifiers": "For each fixed size the control list enumerates every other wire once in ascending order, and a fixed natural number of full layers is used.",
+      "scope_and_credit": "The colored regions of the template following equation five and of table four identify the initial gates, complete layer and remainder.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The initializer has five angles, the five layers have thirty and the final rotation has one. There are eleven entanglers.",
+      "clause": "three-qubit-layout",
+      "conclusion": "The three-qubit conjunct requires an exact synthesis by this single fixed circuit for every permitted target matrix.",
+      "definitions": "Five complete layers are followed by the controlled gate from wire one and the Z rotation on wire zero.",
+      "dependencies": "The conjunct instantiates the shared coverage definition with the two controls and an explicit two-gate remainder.",
+      "hypotheses": "The target remains a unitary matrix satisfying the symplectic equation for three qubits and the special wire zero.",
+      "nonvacuity": "The identity is an eligible eight by eight matrix and thirty-six real coordinates form an inhabited angle space.",
+      "quantifiers": "The three-qubit conjunct fixes control wires one and two and quantifies independently over thirty-six angles for each target.",
+      "scope_and_credit": "The first column of table four supplies the repetitions, remainder drawing and gate counts for this conjunct.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Six initial angles plus one hundred twenty-six from full layers and four from the tail give one hundred thirty-six. There are forty-four entanglers.",
+      "clause": "four-qubit-layout",
+      "conclusion": "The four-qubit conjunct demands exact coverage for this layout and supplies an independent obligation alongside the other sizes.",
+      "definitions": "Fourteen full layers precede the full brick with control wire one, the imaginary Pauli Y entangler with control wire two, and a Z rotation on wire zero.",
+      "dependencies": "The tail concatenates a full brick with a fixed entangler and one rotation, using the same evaluator for all three pieces.",
+      "hypotheses": "Each target must be unitary and satisfy the symplectic equation in dimension sixteen using the same special wire convention.",
+      "nonvacuity": "The identity is eligible in dimension sixteen and all one hundred thirty-six coordinates can take real values.",
+      "quantifiers": "The four-qubit conjunct fixes control wires one through three and quantifies over one hundred thirty-six angles for each target.",
+      "scope_and_credit": "The second column of table four supplies the fourteen full layers and the four-rotation remainder used here.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The initializer has seven angles, the layers contribute five hundred sixteen and the remainder has five. There are one hundred seventy-four entanglers.",
+      "clause": "five-qubit-layout",
+      "conclusion": "The last conjunct asserts exact coverage by the five-qubit template with its own independent rotation coordinates.",
+      "definitions": "After forty-three layers the tail is the complete brick with control one, the entangler with control two, then the special wire Z and Y rotations.",
+      "dependencies": "The final list reuses the common complete brick followed by one entangler and the two ordered single wire rotations.",
+      "hypotheses": "The five-qubit test still quantifies over all unitary matrices satisfying the chosen symplectic equation on the larger basis.",
+      "nonvacuity": "The identity is eligible in dimension thirty-two and the five hundred twenty-eight real coordinates form an inhabited parameter space.",
+      "quantifiers": "The five-qubit conjunct uses all four control wires and requires a vector of five hundred twenty-eight independent real angles for each target.",
+      "scope_and_credit": "The last column of table four fixes the repetitions and tail. Figure ten provides finite numerical evidence for this circuit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Each half-angle sine and cosine returns to its value after four times pi. Static entanglers consume no coordinates.",
+      "clause": "product-and-parameter-space",
+      "conclusion": "The resulting product places the earliest gate rightmost. Independent real angles reach the same circuit image as their periodic classes.",
+      "definitions": "The evaluator starts at the identity, consumes the next angle at each rotation and left multiplies the accumulator by every executed gate.",
+      "dependencies": "The finite fold implements multiplication in diagram order and uses the trigonometric periodicity inherent in the two rotation definitions.",
+      "hypotheses": "The three fixed rotation counts exactly match their parameter lengths, so the default zero for an empty list is never used at a rotation.",
+      "nonvacuity": "Each angle torus point has a real lift and each supplied real angle vector evaluates to an actual matrix for these finite lists.",
+      "quantifiers": "Within a circuit angle coordinates are consumed once per rotation in execution order, and the whole vector may depend on the target.",
+      "scope_and_credit": "Section Two footnote two fixes the reversal between diagram order and the matrix product. Section Five equation ten uses a product of periodic angle circles.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "c2823a1f979feba751392af6b8222456cc67295bfa4c60d63c9a7349413d79e5",
+  "repository": "lean4human/L4H-20261212-012825-E115-SymplecticBrickWallCircuitsAreSurjective",
+  "reviewer_operation": "site-review-GXtnrVMV5r4xD4ySP7BgaIWHRd0fUp7zgJO3V_jtets",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The first paragraph of Section Six proposes universality for the displayed families. For the compact symplectic family, table four fixes the three circuit instances. The audit covers the space of target matrices, the independent angle coordinates, the initializer and repeated brick, every remainder, and the multiplication order. Each instance requires exact coverage of its full compact symplectic group. Section Five opens by marking the universality proof incomplete, and Appendix B reports a rank test and finite numerical compilation.",
+  "source_digest": "6ac61d591dc3128a19f3b91a4f0d16ada2c13e538faa1c3b9b3abe875e49a0cd",
+  "target_id": "proposition"
+}
