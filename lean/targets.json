@@ -24,6 +24,30 @@
           "value": "判定采用所列参数数目和双量子比特门数的三个固定电路，能否精确合成各自紧辛群中的每一个矩阵。"
         }
       },
+      "review": {
+        "boundary_cases": "Only the three listed qubit counts apply. The distinct remainders and all control states are covered. The half angle convention has a period of four times pi in each independent coordinate.",
+        "correspondence": {
+          "conclusion": "For every such target there is a vector of independent real angles whose circuit product equals the matrix exactly. All three size-specific propositions are asserted.",
+          "correspondence": "Boolean bit strings index the standard computational basis. The two explicit matrix equations characterize the group, and list evaluation left multiplies gates in execution order.",
+          "definitions": "Use the computational bit basis, the imaginary Pauli Y form on the first wire, controlled imaginary Pauli Y gates, and single wire rotations about the Y and Z axes.",
+          "hypotheses": "A target is a complex matrix of the fixed circuit size, is unitary, and preserves the specified form under ordinary transpose. The layout is fixed separately for each size.",
+          "reviewer": "site-review-GXtnrVMV5r4xD4ySP7BgaIWHRd0fUp7zgJO3V_jtets",
+          "scope": "The three table four layouts give the compact symplectic part of the original conjecture. Section Six also proposes universality for the separate special unitary and special orthogonal families.",
+          "source_statement": "Section Six, page nine, first paragraph conjectures universality for the respective groups. The present target selects the three compact symplectic layouts fixed in Appendix B, table four."
+        },
+        "dependencies": "The mathematics follows the explicit circuit figures, equation B one, and the torus and circuit order conventions in the fixed preprint. Lean imports Mathlib for finite matrices and real trigonometric functions.",
+        "domains": "The three matrix sizes are eight, sixteen and thirty-two over the complex numbers. The parameter counts are thirty-six, one hundred thirty-six and five hundred twenty-eight real coordinates.",
+        "evidence": {
+          "audit_sha256": "70214c82e42cf6a8306af2e0b193d741086e70189fe966e4365cf90996f421fc",
+          "owner_pull_request": 1,
+          "proposal_sha256": "c2823a1f979feba751392af6b8222456cc67295bfa4c60d63c9a7349413d79e5"
+        },
+        "nonvacuity": "The identity is unitary and preserves the specified symplectic form in every size. Each angle space is inhabited, and the rotation slots consume precisely the supplied coordinates.",
+        "preparer": "site-publication-e0ee95b3d8783a409470616a23178cfb9dc161df",
+        "reviewer": "site-review-GXtnrVMV5r4xD4ySP7BgaIWHRd0fUp7zgJO3V_jtets",
+        "source_sha256": "6ac61d591dc3128a19f3b91a4f0d16ada2c13e538faa1c3b9b3abe875e49a0cd",
+        "target_digest": "b11826a9d636a3dc666a5a6a4decb47431191332fc05bdfe5213a2d07a9381dc"
+      },
       "source": {
         "authors": [
           "David Wierichs",
@@ -36,7 +60,7 @@
         "revision": "e0ee95b3d8783a409470616a23178cfb9dc161df",
         "sha256": "6ac61d591dc3128a19f3b91a4f0d16ada2c13e538faa1c3b9b3abe875e49a0cd"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "b11826a9d636a3dc666a5a6a4decb47431191332fc05bdfe5213a2d07a9381dc"
     }
   }
