@@ -1,0 +1,131 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For each $n\\in\\{3,4,5\\}$, let $F_n$ be the matrix of the fixed circuit from table four of Wierichs, Kottmann, and Killoran, with one independent real angle per rotation. Write $d_3=36$, $d_4=136$, and $d_5=528$.\n\nIs each of these three circuits surjective onto its corresponding compact symplectic group? In other words, is it true that\n$$\n\\forall n\\in\\{3,4,5\\},\\quad\n\\forall Q\\in\\operatorname{Sp}^{*}(2^n),\\quad\n\\exists\\theta\\in\\mathbb R^{d_n}\\quad F_n(\\theta)=Q \\, ?\n$$",
+      "id": "surjectivity",
+      "lean_fragment": "    ∀ Q : Mat,\n      Matrix.conjTranspose Q * Q = 1 →\n      Q * symplecticForm * Matrix.transpose Q = symplecticForm →\n      ∃ angles : Fin angleCount → ℝ,\n        (circuit.foldl step (List.ofFn angles, 1)).2 = Q\n  covers 3 0 [1, 2] 5 36 [entangler 1, zGate 0] ∧\n  covers 4 0 [1, 2, 3] 14 136 (fullBrick 0 1 ++ [entangler 2, zGate 0]) ∧\n  covers 5 0 [1, 2, 3, 4] 43 528 (fullBrick 0 1 ++ [entangler 2, zGate 0, yGate 0])",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the computational basis ordered by wires $0,\\ldots,n-1$, with wire $0$ as the first tensor factor. Let $Y=\\begin{pmatrix}0&-i\\\\ i&0\\end{pmatrix}$, $Z=\\operatorname{diag}(1,-1)$, and $J_n=iY\\otimes I_{2^{n-1}}$. The compact symplectic group in the conjecture is\n$$\n\\operatorname{Sp}^{*}(2^n)=\\{Q\\in U(2^n):QJ_nQ^{\\mathsf T}=J_n\\},\n\\qquad U(2^n)=\\{Q\\in\\mathbb C^{2^n\\times 2^n}:Q^\\dagger Q=I_{2^n}\\}.\n$$",
+      "id": "compact-symplectic-group",
+      "lean_fragment": "    let Basis := Fin n → Bool\n    let Mat := Matrix Basis Basis ℂ\n    letI : DecidableEq Basis := Classical.decEq Basis\n    let liftGate (wire : Fin n) (gate : Bool → Bool → ℂ) : Mat :=\n      fun row col =>\n        @ite ℂ (∀ k : Fin n, k ≠ wire → row k = col k)\n          (Classical.propDecidable _) (gate (row wire) (col wire)) 0\n    let rotateY (angle : ℝ) (row col : Bool) : ℂ :=\n      if row = col then ↑(Real.cos (angle / 2))\n      else if row then ↑(Real.sin (angle / 2)) else -(↑(Real.sin (angle / 2)) : ℂ)\n    let rotateZ (angle : ℝ) (row col : Bool) : ℂ :=\n      if row = col then\n        ↑(Real.cos (angle / 2)) +\n          (if row then Complex.I else -Complex.I) * ↑(Real.sin (angle / 2))\n      else 0\n    let iY (row col : Bool) : ℂ :=\n      if row = col then 0 else if row then -1 else 1\n    let symplecticForm : Mat := liftGate special iY\n    let controlledIY (control : Fin n) : Mat :=\n      fun row col => if col control then symplecticForm row col else (1 : Mat) row col\n    let initial := [zGate special, yGate special, zGate special] ++ controls.map yGate\n    let layer := controls.flatMap (fullBrick special)\n    let circuit := initial ++ (List.replicate repetitions layer).flatten ++ remainder\n    let step : List ℝ × Mat → Gate n → List ℝ × Mat := fun (angles, total) gate =>\n      match gate with\n      | .inl (wire, isZ) =>\n        let rotation := if isZ then rotateZ else rotateY\n        (angles.drop 1, liftGate wire (rotation (angles.headD 0)) * total)\n      | .inr control => (angles, controlledIY control * total)\n    ∀ Q : Mat,\n      Matrix.conjTranspose Q * Q = 1 →\n      Q * symplecticForm * Matrix.transpose Q = symplecticForm →\n      ∃ angles : Fin angleCount → ℝ,\n        (circuit.foldl step (List.ofFn angles, 1)).2 = Q",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $P=Y,Z$, use $R_P(t)=\\cos(t/2)I_2-i\\sin(t/2)P$. Each rotation acts on its indicated wire and as the identity elsewhere.",
+      "id": "single-qubit-rotations",
+      "lean_fragment": "    let liftGate (wire : Fin n) (gate : Bool → Bool → ℂ) : Mat :=\n      fun row col =>\n        @ite ℂ (∀ k : Fin n, k ≠ wire → row k = col k)\n          (Classical.propDecidable _) (gate (row wire) (col wire)) 0\n    let rotateY (angle : ℝ) (row col : Bool) : ℂ :=\n      if row = col then ↑(Real.cos (angle / 2))\n      else if row then ↑(Real.sin (angle / 2)) else -(↑(Real.sin (angle / 2)) : ℂ)\n    let rotateZ (angle : ℝ) (row col : Bool) : ℂ :=\n      if row = col then\n        ↑(Real.cos (angle / 2)) +\n          (if row then Complex.I else -Complex.I) * ↑(Real.sin (angle / 2))\n      else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $C_j$ apply $iY$ to wire $0$ when wire $j$ is in state $1$ and act as the identity when wire $j$ is in state $0$.",
+      "id": "controlled-imaginary-pauli-y",
+      "lean_fragment": "    let iY (row col : Bool) : ℂ :=\n      if row = col then 0 else if row then -1 else 1\n    let symplecticForm : Mat := liftGate special iY\n    let controlledIY (control : Fin n) : Mat :=\n      fun row col => if col control then symplecticForm row col else (1 : Mat) row col",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $B_j$ for the following gates in time order.\n$$\nC_j,\\quad R_Z\\text{ on wire }0,\\quad R_Y\\text{ on wire }0,\\quad R_Y\\text{ on wire }j.\n$$",
+      "id": "complete-brick",
+      "lean_fragment": "  let Gate (n : ℕ) := Sum (Fin n × Bool) (Fin n)\n  let zGate {n : ℕ} (wire : Fin n) : Gate n := .inl (wire, true)\n  let yGate {n : ℕ} (wire : Fin n) : Gate n := .inl (wire, false)\n  let entangler {n : ℕ} (control : Fin n) : Gate n := .inr control\n  let fullBrick {n : ℕ} (special control : Fin n) : List (Gate n) :=\n    [entangler control, zGate special, yGate special, yGate control]",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Every circuit first applies $R_Z,R_Y,R_Z$ in that order on wire $0$ and an $R_Y$ on each other wire. It then repeats the layer $B_1,\\ldots,B_{n-1}$ in that order and appends the indicated final gates.",
+      "id": "initialization-and-layer",
+      "lean_fragment": "    let initial := [zGate special, yGate special, zGate special] ++ controls.map yGate\n    let layer := controls.flatMap (fullBrick special)\n    let circuit := initial ++ (List.replicate repetitions layer).flatten ++ remainder",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "| Three | Five | $C_1$, then $R_Z$ on wire $0$ |",
+      "id": "three-qubit-layout",
+      "lean_fragment": "  covers 3 0 [1, 2] 5 36 [entangler 1, zGate 0] ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "| Four | Fourteen | $B_1$, then $C_2$, then $R_Z$ on wire $0$ |",
+      "id": "four-qubit-layout",
+      "lean_fragment": "  covers 4 0 [1, 2, 3] 14 136 (fullBrick 0 1 ++ [entangler 2, zGate 0]) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "| Five | Forty-three | $B_1$, then $C_2$, then $R_Z$ and $R_Y$ on wire $0$ |",
+      "id": "five-qubit-layout",
+      "lean_fragment": "  covers 5 0 [1, 2, 3, 4] 43 528 (fullBrick 0 1 ++ [entangler 2, zGate 0, yGate 0])",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If $G_1,\\ldots,G_m$ are the resulting gate matrices in time order, then $F_n(\\theta)=G_m\\cdots G_1$. Each angle has period $4\\pi$, so using real angles gives the same image as using the corresponding product of circles.",
+      "id": "product-and-parameter-space",
+      "lean_fragment": "    let rotateY (angle : ℝ) (row col : Bool) : ℂ :=\n      if row = col then ↑(Real.cos (angle / 2))\n      else if row then ↑(Real.sin (angle / 2)) else -(↑(Real.sin (angle / 2)) : ℂ)\n    let rotateZ (angle : ℝ) (row col : Bool) : ℂ :=\n      if row = col then\n        ↑(Real.cos (angle / 2)) +\n          (if row then Complex.I else -Complex.I) * ↑(Real.sin (angle / 2))\n      else 0\n    let iY (row col : Bool) : ℂ :=\n      if row = col then 0 else if row then -1 else 1\n    let symplecticForm : Mat := liftGate special iY\n    let controlledIY (control : Fin n) : Mat :=\n      fun row col => if col control then symplecticForm row col else (1 : Mat) row col\n    let initial := [zGate special, yGate special, zGate special] ++ controls.map yGate\n    let layer := controls.flatMap (fullBrick special)\n    let circuit := initial ++ (List.replicate repetitions layer).flatten ++ remainder\n    let step : List ℝ × Mat → Gate n → List ℝ × Mat := fun (angles, total) gate =>\n      match gate with\n      | .inl (wire, isZ) =>\n        let rotation := if isZ then rotateZ else rotateY\n        (angles.drop 1, liftGate wire (rotation (angles.headD 0)) * total)\n      | .inr control => (angles, controlledIY control * total)\n    ∀ Q : Mat,\n      Matrix.conjTranspose Q * Q = 1 →\n      Q * symplecticForm * Matrix.transpose Q = symplecticForm →\n      ∃ angles : Fin angleCount → ℝ,\n        (circuit.foldl step (List.ofFn angles, 1)).2 = Q",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-e0ee95b3d8783a409470616a23178cfb9dc161df",
+  "reading": {
+    "en": {
+      "contribution": "The statement fixes the layouts on three, four and five qubits from table four. For each unitary target that preserves the prescribed symplectic form, it asks for real rotation angles that synthesize the matrix exactly.",
+      "credit": "David Wierichs, Korbinian Kottmann and Nathan Killoran proposed universality, specified the layouts and reported numerical tests. They proved that a full rank circuit Jacobian at one point implies full rank almost everywhere.",
+      "motivation": "The proposed layouts match the paper’s lower bounds for rotation parameters and entangling gates. Surjectivity would establish that these resources suffice for exact synthesis of every matrix in the corresponding compact symplectic group.",
+      "statement": "For each $n\\in\\{3,4,5\\}$, let $F_n$ be the matrix of the fixed circuit from table four of Wierichs, Kottmann, and Killoran, with one independent real angle per rotation. Write $d_3=36$, $d_4=136$, and $d_5=528$.\n\nIs each of these three circuits surjective onto its corresponding compact symplectic group? In other words, is it true that\n$$\n\\forall n\\in\\{3,4,5\\},\\quad\n\\forall Q\\in\\operatorname{Sp}^{*}(2^n),\\quad\n\\exists\\theta\\in\\mathbb R^{d_n}\\quad F_n(\\theta)=Q \\, ?\n$$",
+      "title": "Surjectivity of the symplectic brick wall circuits on three to five qubits"
+    },
+    "zh": {
+      "contribution": "命题固定表四中三个、四个和五个量子比特的布局。对每个保持指定辛形式的酉目标矩阵，询问是否存在一组实旋转角使电路矩阵与目标精确相等。",
+      "credit": "David Wierichs、Korbinian Kottmann 和 Nathan Killoran 提出普适性猜想，给出电路布局并报告数值检验。他们证明电路的雅可比矩阵在一点满秩可推出几乎处处满秩。",
+      "motivation": "这三种布局的旋转参数数目和双量子比特受控门数达到论文给出的下界。若电路满射，这些资源就足以精确合成各自紧辛群中的每个矩阵。",
+      "statement": "对每个 $n\\in\\{3,4,5\\}$，令 $F_n$ 为 Wierichs、Kottmann 与 Killoran 论文表四中对应固定电路的矩阵，每个旋转门使用一个独立的实角。记 $d_3=36$、$d_4=136$、$d_5=528$。\n\n这三个电路是否各自满射到相应的紧辛群？也就是说，下式是否成立？\n$$\n\\forall n\\in\\{3,4,5\\},\\quad\n\\forall Q\\in\\operatorname{Sp}^{*}(2^n),\\quad\n\\exists\\theta\\in\\mathbb R^{d_n}\\quad F_n(\\theta)=Q \\, ?\n$$",
+      "title": "三个、四个和五个量子比特辛群砖墙电路的满射性"
+    }
+  },
+  "repository": "lean4human/L4H-20261212-012825-E115-SymplecticBrickWallCircuitsAreSurjective",
+  "review_scope": {
+    "boundary_cases": "Only the three listed qubit counts apply. The distinct remainders and all control states are covered. The half angle convention has a period of four times pi in each independent coordinate.",
+    "correspondence": {
+      "conclusion": "For every such target there is a vector of independent real angles whose circuit product equals the matrix exactly. All three size-specific propositions are asserted.",
+      "correspondence": "Boolean bit strings index the standard computational basis. The two explicit matrix equations characterize the group, and list evaluation left multiplies gates in execution order.",
+      "definitions": "Use the computational bit basis, the imaginary Pauli Y form on the first wire, controlled imaginary Pauli Y gates, and single wire rotations about the Y and Z axes.",
+      "hypotheses": "A target is a complex matrix of the fixed circuit size, is unitary, and preserves the specified form under ordinary transpose. The layout is fixed separately for each size.",
+      "reviewer": "site-review-GXtnrVMV5r4xD4ySP7BgaIWHRd0fUp7zgJO3V_jtets",
+      "scope": "The three table four layouts give the compact symplectic part of the original conjecture. Section Six also proposes universality for the separate special unitary and special orthogonal families.",
+      "source_statement": "Section Six, page nine, first paragraph conjectures universality for the respective groups. The present target selects the three compact symplectic layouts fixed in Appendix B, table four."
+    },
+    "dependencies": "The mathematics follows the explicit circuit figures, equation B one, and the torus and circuit order conventions in the fixed preprint. Lean imports Mathlib for finite matrices and real trigonometric functions.",
+    "domains": "The three matrix sizes are eight, sixteen and thirty-two over the complex numbers. The parameter counts are thirty-six, one hundred thirty-six and five hundred twenty-eight real coordinates.",
+    "nonvacuity": "The identity is unitary and preserves the specified symplectic form in every size. Each angle space is inhabited, and the rotation slots consume precisely the supplied coordinates.",
+    "preparer": "site-publication-e0ee95b3d8783a409470616a23178cfb9dc161df",
+    "reviewer": "site-review-GXtnrVMV5r4xD4ySP7BgaIWHRd0fUp7zgJO3V_jtets",
+    "source_sha256": "6ac61d591dc3128a19f3b91a4f0d16ada2c13e538faa1c3b9b3abe875e49a0cd",
+    "target_digest": "b11826a9d636a3dc666a5a6a4decb47431191332fc05bdfe5213a2d07a9381dc"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "David Wierichs",
+      "Korbinian Kottmann",
+      "Nathan Killoran"
+    ],
+    "locator": "Section Six, first paragraph, page 9. The general layout is in Section Two, page 3. The group and the three specific circuits are in Appendix B, pages 11 and 12, equation B one and table four.",
+    "path": "README.md",
+    "prior_credit": "Wierichs, Kottmann, and Killoran introduced the three circuit templates, reported Jacobian rank tests and numerical compilation, and proved the general implication from full rank at one point to full rank almost everywhere.",
+    "revision": "e0ee95b3d8783a409470616a23178cfb9dc161df",
+    "sha256": "6ac61d591dc3128a19f3b91a4f0d16ada2c13e538faa1c3b9b3abe875e49a0cd"
+  },
+  "source_digest": "6ac61d591dc3128a19f3b91a4f0d16ada2c13e538faa1c3b9b3abe875e49a0cd",
+  "sources": {
+    "README.md": {
+      "sha256": "6ac61d591dc3128a19f3b91a4f0d16ada2c13e538faa1c3b9b3abe875e49a0cd"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  let Gate (n : ℕ) := Sum (Fin n × Bool) (Fin n)\n  let zGate {n : ℕ} (wire : Fin n) : Gate n := .inl (wire, true)\n  let yGate {n : ℕ} (wire : Fin n) : Gate n := .inl (wire, false)\n  let entangler {n : ℕ} (control : Fin n) : Gate n := .inr control\n  let fullBrick {n : ℕ} (special control : Fin n) : List (Gate n) :=\n    [entangler control, zGate special, yGate special, yGate control]\n  let covers (n : ℕ) (special : Fin n) (controls : List (Fin n))\n      (repetitions angleCount : ℕ) (remainder : List (Gate n)) : Prop :=\n    let Basis := Fin n → Bool\n    let Mat := Matrix Basis Basis ℂ\n    letI : DecidableEq Basis := Classical.decEq Basis\n    let liftGate (wire : Fin n) (gate : Bool → Bool → ℂ) : Mat :=\n      fun row col =>\n        @ite ℂ (∀ k : Fin n, k ≠ wire → row k = col k)\n          (Classical.propDecidable _) (gate (row wire) (col wire)) 0\n    let rotateY (angle : ℝ) (row col : Bool) : ℂ :=\n      if row = col then ↑(Real.cos (angle / 2))\n      else if row then ↑(Real.sin (angle / 2)) else -(↑(Real.sin (angle / 2)) : ℂ)\n    let rotateZ (angle : ℝ) (row col : Bool) : ℂ :=\n      if row = col then\n        ↑(Real.cos (angle / 2)) +\n          (if row then Complex.I else -Complex.I) * ↑(Real.sin (angle / 2))\n      else 0\n    let iY (row col : Bool) : ℂ :=\n      if row = col then 0 else if row then -1 else 1\n    let symplecticForm : Mat := liftGate special iY\n    let controlledIY (control : Fin n) : Mat :=\n      fun row col => if col control then symplecticForm row col else (1 : Mat) row col\n    let initial := [zGate special, yGate special, zGate special] ++ controls.map yGate\n    let layer := controls.flatMap (fullBrick special)\n    let circuit := initial ++ (List.replicate repetitions layer).flatten ++ remainder\n    let step : List ℝ × Mat → Gate n → List ℝ × Mat := fun (angles, total) gate =>\n      match gate with\n      | .inl (wire, isZ) =>\n        let rotation := if isZ then rotateZ else rotateY\n        (angles.drop 1, liftGate wire (rotation (angles.headD 0)) * total)\n      | .inr control => (angles, controlledIY control * total)\n    ∀ Q : Mat,\n      Matrix.conjTranspose Q * Q = 1 →\n      Q * symplecticForm * Matrix.transpose Q = symplecticForm →\n      ∃ angles : Fin angleCount → ℝ,\n        (circuit.foldl step (List.ofFn angles, 1)).2 = Q\n  covers 3 0 [1, 2] 5 36 [entangler 1, zGate 0] ∧\n  covers 4 0 [1, 2, 3] 14 136 (fullBrick 0 1 ++ [entangler 2, zGate 0]) ∧\n  covers 5 0 [1, 2, 3, 4] 43 528 (fullBrick 0 1 ++ [entangler 2, zGate 0, yGate 0])\n",
+    "state": "preparing",
+    "target_digest": "b11826a9d636a3dc666a5a6a4decb47431191332fc05bdfe5213a2d07a9381dc"
+  },
+  "target_id": "proposition"
+}
