@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261212-012825-E115-SymplecticBrickWallCircuitsAreSurjective",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For each $n\\in\\{3,4,5\\}$, let $F_n$ be the matrix of the fixed circuit from table four of Wierichs, Kottmann, and Killoran, with one independent real angle per rotation. Write $d_3=36$, $d_4=136$, and $d_5=528$.\n\nIs each of these three circuits surjective onto its corresponding compact symplectic group? In other words, is it true that\n$$\n\\forall n\\in\\{3,4,5\\},\\quad\n\\forall Q\\in\\operatorname{Sp}^{*}(2^n),\\quad\n\\exists\\theta\\in\\mathbb R^{d_n}\\quad F_n(\\theta)=Q \\, ?\n$$",
+          "title": "Surjectivity of the symplectic brick wall circuits on three to five qubits",
+          "value": "Decides whether the three specific circuits with the stated parameter and two-qubit gate counts can synthesize every matrix in their respective compact symplectic groups exactly."
+        },
+        "zh": {
+          "statement": "对每个 $n\\in\\{3,4,5\\}$，令 $F_n$ 为 Wierichs、Kottmann 与 Killoran 论文表四中对应固定电路的矩阵，每个旋转门使用一个独立的实角。记 $d_3=36$、$d_4=136$、$d_5=528$。\n\n这三个电路是否各自满射到相应的紧辛群？也就是说，下式是否成立？\n$$\n\\forall n\\in\\{3,4,5\\},\\quad\n\\forall Q\\in\\operatorname{Sp}^{*}(2^n),\\quad\n\\exists\\theta\\in\\mathbb R^{d_n}\\quad F_n(\\theta)=Q \\, ?\n$$",
+          "title": "三个、四个和五个量子比特辛群砖墙电路的满射性",
+          "value": "判定采用所列参数数目和双量子比特门数的三个固定电路，能否精确合成各自紧辛群中的每一个矩阵。"
+        }
+      },
+      "source": {
+        "authors": [
+          "David Wierichs",
+          "Korbinian Kottmann",
+          "Nathan Killoran"
+        ],
+        "locator": "Section Six, first paragraph, page 9. The general layout is in Section Two, page 3. The group and the three specific circuits are in Appendix B, pages 11 and 12, equation B one and table four.",
+        "path": "README.md",
+        "prior_credit": "Wierichs, Kottmann, and Killoran introduced the three circuit templates, reported Jacobian rank tests and numerical compilation, and proved the general implication from full rank at one point to full rank almost everywhere.",
+        "revision": "e0ee95b3d8783a409470616a23178cfb9dc161df",
+        "sha256": "6ac61d591dc3128a19f3b91a4f0d16ada2c13e538faa1c3b9b3abe875e49a0cd"
+      },
+      "state": "preparing",
+      "target_digest": "b11826a9d636a3dc666a5a6a4decb47431191332fc05bdfe5213a2d07a9381dc"
+    }
+  }
 }
